@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Interceptar e Modificar Fala e Texto na Tela (Atualizado com Nomes e Diferenciação de Setores) - Otimizado
 // @namespace    https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem
-// @version      2.2.6
+// @version      2.3.0
 // @description  Modifica a fala e o texto na tela, diferenciando chamadas de pré-consulta (Sala de Pré-Consulta) e exames (Central de Diagnósticos), com botão de tela cheia no canto superior esquerdo.
 // @match        https://core.feegow.com/tvcall/panelV3/vvAM/*
 // @match        https://core.feegow.com/tvcall/panelV3/pzMY/7
@@ -346,6 +346,348 @@
 
     log("[Tampermonkey] Iniciando script de interceptação e modificação de fala (versão otimizada com logs detalhados condicionais).");
 
+    // =====================================================================
+    // ⚙️ CONFIGURAÇÕES DE VOZ — 100% LOCAL (localStorage). Sem VPS, sem rede.
+    // =====================================================================
+    const LS_CFG_VOZ = 'feegow_tvcall_voz_cfg_v1';
+    const CFG_VOZ_PADRAO = { vozURI: '', vozNome: '', rate: 1, pitch: 1, volume: 1 };
+
+    function carregarCfgVoz() {
+        try {
+            const bruto = localStorage.getItem(LS_CFG_VOZ);
+            if (!bruto) return Object.assign({}, CFG_VOZ_PADRAO);
+            return Object.assign({}, CFG_VOZ_PADRAO, JSON.parse(bruto) || {});
+        } catch (e) {
+            return Object.assign({}, CFG_VOZ_PADRAO);
+        }
+    }
+
+    let cfgVoz = carregarCfgVoz();
+
+    function salvarCfgVoz() {
+        try { localStorage.setItem(LS_CFG_VOZ, JSON.stringify(cfgVoz)); } catch (e) { }
+    }
+
+    const RX_VOZ_FEMININA = /(female|femin|mulher|luciana|maria|francisca|fernanda|helena|joana|vit[oó]ria|j[úu]lia|let[íi]cia|camila|patr[íi]cia|google)/i;
+    const RX_VOZ_MASCULINA = /(male|mascul|homem|daniel|felipe|ricardo|ant[ôo]nio|jo[ãa]o|thiago|marcos|bruno|carlos)/i;
+
+    function listarVozes() {
+        try { return window.speechSynthesis.getVoices() || []; } catch (e) { return []; }
+    }
+
+    function listarVozesPt() {
+        const todas = listarVozes();
+        const pt = todas.filter(v => /^pt([-_]|$)/i.test(v.lang || ''));
+        return pt.length ? pt : todas.slice();
+    }
+
+    function pontuarVoz(v) {
+        const nome = String(v.name || '').toLowerCase();
+        const lang = String(v.lang || '').toLowerCase().replace('_', '-');
+        let p = 0;
+        if (lang.indexOf('pt-br') === 0) p += 1000;
+        else if (lang.indexOf('pt') === 0) p += 500;
+        if (nome.indexOf('google') >= 0) p += 300;
+        if (RX_VOZ_MASCULINA.test(nome)) p -= 250;
+        if (RX_VOZ_FEMININA.test(nome)) p += 120;
+        return p;
+    }
+
+    // Vozes femininas pt-BR, preferindo a do Google (melhor qualidade no Chrome).
+    function vozAutomatica() {
+        const candidatas = listarVozesPt().map(v => ({ voz: v, pontos: pontuarVoz(v) }));
+        if (!candidatas.length) return null;
+        candidatas.sort((a, b) => b.pontos - a.pontos);
+        return candidatas[0].voz;
+    }
+
+    function vozSelecionada() {
+        const todas = listarVozes();
+        if (cfgVoz.vozURI || cfgVoz.vozNome) {
+            const achada = todas.filter(v =>
+                (cfgVoz.vozURI && v.voiceURI === cfgVoz.vozURI) ||
+                (cfgVoz.vozNome && v.name === cfgVoz.vozNome)
+            )[0];
+            if (achada) return achada;
+        }
+        return vozAutomatica();
+    }
+
+    function aplicarVozNaUtterance(utterance) {
+        try {
+            const voz = vozSelecionada();
+            if (voz) {
+                utterance.voice = voz;
+                utterance.lang = voz.lang || 'pt-BR';
+            }
+            if (typeof cfgVoz.rate === 'number' && isFinite(cfgVoz.rate)) utterance.rate = cfgVoz.rate;
+            if (typeof cfgVoz.pitch === 'number' && isFinite(cfgVoz.pitch)) utterance.pitch = cfgVoz.pitch;
+            if (typeof cfgVoz.volume === 'number' && isFinite(cfgVoz.volume)) utterance.volume = cfgVoz.volume;
+        } catch (e) { /* configuração nunca pode quebrar a fala */ }
+    }
+
+    function criarBotaoConfigVoz() {
+        if (!document.body || document.getElementById('cfg-voz-btn')) return;
+        const referencia = document.getElementById('fullscreen-button');
+        let esquerda = 10;
+        try {
+            if (referencia) esquerda = Math.round(referencia.getBoundingClientRect().right + 8);
+        } catch (e) { esquerda = 120; }
+        const botao = document.createElement('button');
+        botao.id = 'cfg-voz-btn';
+        botao.textContent = '⚙️ Voz';
+        botao.style.position = 'fixed';
+        botao.style.top = '10px';
+        botao.style.left = esquerda + 'px';
+        botao.style.padding = '10px';
+        botao.style.backgroundColor = '#17a2b8';
+        botao.style.color = 'white';
+        botao.style.border = 'none';
+        botao.style.borderRadius = '5px';
+        botao.style.cursor = 'pointer';
+        botao.style.zIndex = '9999';
+        botao.style.fontFamily = 'Segoe UI, Arial, sans-serif';
+        botao.addEventListener('click', alternarPainelConfigVoz);
+        document.body.appendChild(botao);
+    }
+
+    function alternarPainelConfigVoz() {
+        const existente = document.getElementById('cfg-voz-painel');
+        if (existente) { existente.remove(); return; }
+        criarPainelConfigVoz();
+    }
+
+    function atualizarStatusVoz() {
+        const alvo = document.getElementById('cfg-voz-status');
+        if (!alvo) return;
+        const voz = vozSelecionada();
+        if (voz) {
+            const origem = (cfgVoz.vozURI || cfgVoz.vozNome) ? 'escolhida' : 'automática';
+            alvo.textContent = 'Voz ativa (' + origem + '): ' + voz.name + ' — ' + voz.lang;
+            alvo.style.color = /google/i.test(voz.name) ? '#4ade80' : '#fbbf24';
+        } else {
+            alvo.textContent = 'Voz ativa: padrão do navegador (nenhuma voz pt carregada ainda)';
+            alvo.style.color = '#94a3b8';
+        }
+    }
+
+    function preencherSelectVozes(select) {
+        const atual = select.value;
+        select.innerHTML = '';
+        const optAuto = document.createElement('option');
+        optAuto.value = '';
+        optAuto.textContent = 'Automático (Google feminina pt-BR)';
+        select.appendChild(optAuto);
+        listarVozes().forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.voiceURI || v.name;
+            opt.textContent = v.name + ' (' + v.lang + ')';
+            select.appendChild(opt);
+        });
+        const valorAtual = atual || cfgVoz.vozURI || cfgVoz.vozNome || '';
+        select.value = valorAtual;
+        if (select.value !== valorAtual) select.value = '';
+    }
+
+    function criarPainelConfigVoz() {
+        if (!document.body || document.getElementById('cfg-voz-painel')) return;
+
+        const painel = document.createElement('div');
+        painel.id = 'cfg-voz-painel';
+        painel.style.position = 'fixed';
+        painel.style.top = '56px';
+        painel.style.left = '10px';
+        painel.style.width = '340px';
+        painel.style.backgroundColor = 'rgba(17, 24, 39, 0.97)';
+        painel.style.color = '#f8fafc';
+        painel.style.border = '1px solid #334155';
+        painel.style.borderRadius = '10px';
+        painel.style.padding = '14px';
+        painel.style.zIndex = '99999';
+        painel.style.fontFamily = 'Segoe UI, Arial, sans-serif';
+        painel.style.fontSize = '13px';
+        painel.style.boxShadow = '0 10px 30px rgba(0,0,0,0.55)';
+
+        const titulo = document.createElement('div');
+        titulo.textContent = '⚙️ Configurações de Voz';
+        titulo.style.fontWeight = 'bold';
+        titulo.style.fontSize = '15px';
+        titulo.style.marginBottom = '8px';
+        painel.appendChild(titulo);
+
+        const status = document.createElement('div');
+        status.id = 'cfg-voz-status';
+        status.style.fontSize = '11px';
+        status.style.marginBottom = '10px';
+        status.style.lineHeight = '1.4';
+        painel.appendChild(status);
+
+        const rotuloVoz = document.createElement('div');
+        rotuloVoz.textContent = 'Voz';
+        rotuloVoz.style.marginBottom = '4px';
+        rotuloVoz.style.color = '#cbd5e1';
+        painel.appendChild(rotuloVoz);
+
+        const select = document.createElement('select');
+        select.id = 'cfg-voz-select';
+        select.style.width = '100%';
+        select.style.padding = '6px';
+        select.style.marginBottom = '10px';
+        select.style.backgroundColor = '#0f172a';
+        select.style.color = '#f8fafc';
+        select.style.border = '1px solid #334155';
+        select.style.borderRadius = '6px';
+        preencherSelectVozes(select);
+        select.addEventListener('change', () => {
+            const valor = select.value;
+            if (!valor) {
+                cfgVoz.vozURI = '';
+                cfgVoz.vozNome = '';
+            } else {
+                const voz = listarVozes().filter(v => (v.voiceURI || v.name) === valor)[0];
+                cfgVoz.vozURI = voz ? voz.voiceURI : '';
+                cfgVoz.vozNome = voz ? voz.name : '';
+            }
+            salvarCfgVoz();
+            atualizarStatusVoz();
+        });
+        painel.appendChild(select);
+
+        const criarSlider = (rotulo, chave, min, max, passo) => {
+            const linha = document.createElement('div');
+            linha.style.marginBottom = '8px';
+
+            const topo = document.createElement('div');
+            topo.style.display = 'flex';
+            topo.style.justifyContent = 'space-between';
+            topo.style.marginBottom = '2px';
+
+            const nome = document.createElement('span');
+            nome.textContent = rotulo;
+            nome.style.color = '#cbd5e1';
+
+            const valor = document.createElement('span');
+            valor.textContent = Number(cfgVoz[chave]).toFixed(2);
+
+            topo.appendChild(nome);
+            topo.appendChild(valor);
+            linha.appendChild(topo);
+
+            const range = document.createElement('input');
+            range.type = 'range';
+            range.min = String(min);
+            range.max = String(max);
+            range.step = String(passo);
+            range.value = String(cfgVoz[chave]);
+            range.style.width = '100%';
+            range.addEventListener('input', () => {
+                const novo = parseFloat(range.value);
+                cfgVoz[chave] = novo;
+                valor.textContent = novo.toFixed(2);
+                salvarCfgVoz();
+            });
+            linha.appendChild(range);
+
+            painel.appendChild(linha);
+            return { range, valor };
+        };
+
+        criarSlider('Velocidade', 'rate', 0.5, 2, 0.05);
+        criarSlider('Tom', 'pitch', 0, 2, 0.05);
+        criarSlider('Volume', 'volume', 0, 1, 0.05);
+
+        const botoes = document.createElement('div');
+        botoes.style.display = 'flex';
+        botoes.style.gap = '6px';
+        botoes.style.marginTop = '10px';
+
+        const botaoTestar = document.createElement('button');
+        botaoTestar.textContent = '▶ Testar';
+        botaoTestar.style.flex = '1';
+        botaoTestar.style.padding = '8px';
+        botaoTestar.style.backgroundColor = '#2563eb';
+        botaoTestar.style.color = 'white';
+        botaoTestar.style.border = 'none';
+        botaoTestar.style.borderRadius = '6px';
+        botaoTestar.style.cursor = 'pointer';
+        botaoTestar.addEventListener('click', () => {
+            try {
+                window.speechSynthesis.cancel();
+                const amostra = new SpeechSynthesisUtterance('Teste de voz. Maria Silva, dirija-se à Sala de Pré-Consulta.');
+                window.speechSynthesis.speak(amostra);
+            } catch (e) { }
+        });
+        botoes.appendChild(botaoTestar);
+
+        const botaoRestaurar = document.createElement('button');
+        botaoRestaurar.textContent = '↺ Padrão';
+        botaoRestaurar.style.flex = '1';
+        botaoRestaurar.style.padding = '8px';
+        botaoRestaurar.style.backgroundColor = '#475569';
+        botaoRestaurar.style.color = 'white';
+        botaoRestaurar.style.border = 'none';
+        botaoRestaurar.style.borderRadius = '6px';
+        botaoRestaurar.style.cursor = 'pointer';
+        botaoRestaurar.addEventListener('click', () => {
+            cfgVoz = Object.assign({}, CFG_VOZ_PADRAO);
+            salvarCfgVoz();
+            try {
+                painel.querySelectorAll('input[type="range"]').forEach((r, i) => {
+                    const chaves = ['rate', 'pitch', 'volume'];
+                    const chave = chaves[i];
+                    if (!chave) return;
+                    r.value = String(cfgVoz[chave]);
+                    const valor = r.parentNode.querySelector('div span:last-child');
+                    if (valor) valor.textContent = Number(cfgVoz[chave]).toFixed(2);
+                });
+            } catch (e) { }
+            preencherSelectVozes(select);
+            atualizarStatusVoz();
+        });
+        botoes.appendChild(botaoRestaurar);
+
+        const botaoFechar = document.createElement('button');
+        botaoFechar.textContent = '✕';
+        botaoFechar.style.width = '42px';
+        botaoFechar.style.padding = '8px';
+        botaoFechar.style.backgroundColor = '#334155';
+        botaoFechar.style.color = 'white';
+        botaoFechar.style.border = 'none';
+        botaoFechar.style.borderRadius = '6px';
+        botaoFechar.style.cursor = 'pointer';
+        botaoFechar.addEventListener('click', () => painel.remove());
+        botoes.appendChild(botaoFechar);
+
+        painel.appendChild(botoes);
+        document.body.appendChild(painel);
+        atualizarStatusVoz();
+    }
+
+    // Aquece a lista de vozes (o Chrome carrega de forma assíncrona)
+    try { window.speechSynthesis.getVoices(); } catch (e) { }
+    try {
+        window.speechSynthesis.addEventListener('voiceschanged', () => {
+            const select = document.getElementById('cfg-voz-select');
+            if (select) preencherSelectVozes(select);
+            atualizarStatusVoz();
+        });
+    } catch (e) { }
+
+    if (document.body) {
+        criarBotaoConfigVoz();
+    } else {
+        document.addEventListener('DOMContentLoaded', criarBotaoConfigVoz);
+    }
+
+    window.FEEGOW_TV_VOZ = {
+        abrir: alternarPainelConfigVoz,
+        obterConfig: () => Object.assign({}, cfgVoz),
+        vozAtual: () => {
+            const v = vozSelecionada();
+            return v ? { nome: v.name, lang: v.lang, uri: v.voiceURI } : null;
+        }
+    };
+
     const originalSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
 
     function atualizarListaPacientes(nomePaciente, setor) {
@@ -518,6 +860,8 @@
         try {
             log("[Tampermonkey] Preparando para chamar a função original 'speechSynthesis.speak'.");
             log(`[Tampermonkey] Texto final para fala: ${utterance.text}`);
+            aplicarVozNaUtterance(utterance);
+            log(`[Voz] Usando: ${utterance.voice ? utterance.voice.name : 'padrão'} | rate=${utterance.rate} pitch=${utterance.pitch} volume=${utterance.volume}`);
             originalSpeak(utterance);
             log("[Tampermonkey] Função 'speak' foi executada com sucesso.");
         } catch (error) {

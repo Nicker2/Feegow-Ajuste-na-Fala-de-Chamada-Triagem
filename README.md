@@ -65,6 +65,22 @@ O sistema original não diferenciava verbalmente ou visualmente com clareza os s
 
 ---
 
+## ⚙️ Configurações de Voz
+
+O botão **`⚙️ Voz`** (ao lado de "Tela Cheia", no canto superior esquerdo) abre um painel para escolher a voz das chamadas:
+
+* **Voz:** padrão é a **Google feminina pt-BR** ("Google português do Brasil"). Se ela não existir no PC/navegador, o script escolhe automaticamente a melhor voz feminina `pt-BR`/`pt` disponível e, em último caso, mantém a voz padrão do navegador — a fala nunca quebra por falta de voz.
+* **Velocidade / Tom / Volume:** sliders ajustáveis (0,5x–2x, 0–2, 0–100%).
+* **▶ Testar:** ouve uma amostra com a voz escolhida, sem precisar esperar uma chamada real.
+* **↺ Padrão:** volta tudo para o automático.
+* A voz ativa aparece em tempo real no topo do painel (verde = Google, amarelo = voz local, cinza = padrão do navegador).
+
+> A configuração é salva **apenas no próprio navegador** (`localStorage`, chave `feegow_tvcall_voz_cfg_v1`). Não há envio para servidor, VPS ou qualquer serviço externo.
+
+Também é possível abrir o painel pelo console do navegador: `FEEGOW_TV_VOZ.abrir()`.
+
+---
+
 ## 🚀 Instalação
 
 1.  **Pré-requisito:** Instale a extensão **Tampermonkey** no seu navegador ([Chrome](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) | [Firefox](https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/)).
