@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" role="img" aria-label="Ilustração do painel Configurações de Voz">
+  <rect width="560" height="300" rx="16" fill="#e2e8f0"/>
+  <rect x="16" y="14" width="96" height="34" rx="5" fill="#007bff"/>
+  <text x="64" y="36" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff">Tela Cheia</text>
+  <rect x="120" y="14" width="80" height="34" rx="5" fill="#17a2b8"/>
+  <text x="160" y="36" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff">Voz</text>
+  <g transform="translate(16 60)" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <rect width="340" height="226" rx="10" fill="#111827" stroke="#334155"/>
+    <text x="14" y="26" font-size="15" font-weight="700" fill="#f8fafc">Configurações de Voz</text>
+    <text x="318" y="26" font-size="15" fill="#94a3b8">✕</text>
+    <text x="14" y="50" font-size="11" fill="#86efac">Voz ativa (automática): Google português do Brasil</text>
+    <text x="14" y="74" font-size="12" fill="#cbd5e1">Voz</text>
+    <rect x="14" y="80" width="312" height="24" rx="5" fill="#1f2937" stroke="#475569"/>
+    <text x="22" y="96" font-size="12" fill="#e2e8f0">Automático (Google feminina pt-BR)</text>
+    <g font-size="12" fill="#cbd5e1">
+      <text x="14" y="124">Velocidade</text><text x="300" y="124">1.00</text>
+      <rect x="14" y="130" width="312" height="4" rx="2" fill="#475569"/><circle cx="118" cy="132" r="7" fill="#38bdf8"/>
+      <text x="14" y="152">Tom</text><text x="300" y="152">1.00</text>
+      <rect x="14" y="158" width="312" height="4" rx="2" fill="#475569"/><circle cx="170" cy="160" r="7" fill="#38bdf8"/>
+      <text x="14" y="180">Volume</text><text x="300" y="180">1.00</text>
+      <rect x="14" y="186" width="312" height="4" rx="2" fill="#475569"/><circle cx="326" cy="188" r="7" fill="#38bdf8"/>
+    </g>
+    <rect x="14" y="198" width="152" height="22" rx="6" fill="#2563eb"/>
+    <text x="90" y="214" text-anchor="middle" font-size="12" fill="#ffffff">▶ Testar</text>
+    <rect x="174" y="198" width="152" height="22" rx="6" fill="#475569"/>
+    <text x="250" y="214" text-anchor="middle" font-size="12" fill="#ffffff">↺ Padrão</text>
+  </g>
+  <g transform="translate(376 80)" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <rect width="168" height="110" rx="8" fill="#ffffff"/>
+    <rect x="12" y="14" width="120" height="14" rx="5" fill="#1e3a8a"/>
+    <text x="12" y="52" font-size="13" font-weight="700" fill="#0f172a">PACIENTE</text>
+    <text x="12" y="74" font-size="12" fill="#2563eb">Sala de Pré-Consulta</text>
+    <rect x="12" y="88" width="144" height="8" rx="4" fill="#e2e8f0"/>
+  </g>
+</svg>

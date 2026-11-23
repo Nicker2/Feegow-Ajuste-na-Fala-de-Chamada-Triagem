@@ -1,176 +1,209 @@
-<div align="center">
-
-# 🏥 Feegow TV Panel Interceptor
-### Otimização de Chamadas de Pacientes e UX para HOC Caraguatatuba
-
-![Version](https://img.shields.io/badge/version-2.2.5-blue?style=for-the-badge&logo=none)
-![Maintainer](https://img.shields.io/badge/maintainer-Nicolas_Bonza-orange?style=for-the-badge&logo=github)
-![Status](https://img.shields.io/badge/status-active-success?style=for-the-badge)
-![License](https://img.shields.io/badge/license-MIT-lightgrey?style=for-the-badge)
-
 <p align="center">
-  <a href="#-sobre">Sobre</a> •
-  <a href="#-funcionalidades">Funcionalidades</a> •
-  <a href="#-tecnologias">Tecnologias</a> •
-  <a href="#-instalação">Instalação</a> •
-  <a href="#-comandos-de-teste">Comandos</a> •
-  <a href="#-debug--logs">Debug</a>
+  <img src="assets/banner.svg" alt="Feegow: fala de chamada da Triagem" width="100%">
 </p>
 
-</div>
+<h1 align="center">📢 Feegow: fala de chamada da Triagem</h1>
+
+<p align="center">
+  <b>O paciente ouve e lê para onde ir: Sala de Pré-Consulta ou Central de Diagnósticos.</b><br>
+  Userscript para o painel de TV do Feegow que corrige a fala e o texto da tela nas chamadas da "sala de exame 01", com botão de tela cheia e escolha de voz.
+</p>
+
+<p align="center">
+  <img alt="Userscript Tampermonkey" src="https://img.shields.io/badge/userscript-Tampermonkey-00485B?logo=tampermonkey&logoColor=white">
+  <img alt="Chrome | Edge" src="https://img.shields.io/badge/navegador-Chrome%20%7C%20Edge-4285F4?logo=googlechrome&logoColor=white">
+  <img alt="Plataforma Feegow" src="https://img.shields.io/badge/plataforma-Feegow%20painel%20de%20TV-2ea44f">
+  <img alt="Versão 2.3.0" src="https://img.shields.io/badge/vers%C3%A3o-2.3.0-blue">
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/github/license/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem?label=licen%C3%A7a"></a>
+  <img alt="Último commit" src="https://img.shields.io/github/last-commit/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem?label=%C3%BAltima%20atualiza%C3%A7%C3%A3o">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/raw/refs/heads/main/Feegow%20Triagem%20-%20Interceptar%20e%20Modificar%20Fala.user.js"><b>⬇️ Instalar o script</b></a>
+  &nbsp;·&nbsp;
+  <a href="#-instalação">📦 Instalar</a>
+  &nbsp;·&nbsp;
+  <a href="#-configuração-de-voz">⚙️ Voz</a>
+  &nbsp;·&nbsp;
+  <a href="#-solução-de-problemas">🩹 Problemas</a>
+</p>
+
+> [!NOTE]
+> Este repositório é a evolução do [Feegow: Ajuste na Fala de Chamada](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada), que só trocava "Dr." por "Enfermagem". O painel de TV **não** faz parte do [Feegow Enhanced Suite](https://github.com/Nicker2/Feegow-Enhanced-Suite): para o painel, este é o script em uso.
 
 ---
 
-## 📝 Sobre
+## 📑 Sumário
 
-O **Feegow TV Panel Interceptor** é um Userscript avançado desenvolvido para otimizar o fluxo de chamadas no painel de TV do sistema **Feegow** no **HOC Hospital de Olhos de Caraguatatuba**.
-
-O sistema original não diferenciava verbalmente ou visualmente com clareza os setores de atendimento. Este script intercepta a API de síntese de voz do navegador (`speechSynthesis`) e manipula o DOM em tempo real para categorizar chamadas automaticamente entre **Sala de Pré-Consulta** (Triagem) e **Central de Diagnósticos** (Exames), melhorando significativamente a experiência do paciente e a organização do fluxo hospitalar.
-
----
-
-## 🛠️ Tecnologias
-
-<table>
-  <tr>
-    <td align="center">
-      <img src="https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"/>
-    </td>
-    <td align="center">
-      <img src="https://img.shields.io/badge/Tampermonkey-Userscript-004838?style=for-the-badge&logo=tampermonkey&logoColor=white" alt="Tampermonkey"/>
-    </td>
-    <td align="center">
-      <img src="https://img.shields.io/badge/DOM_Manipulation-MutationObserver-orange?style=for-the-badge&logo=html5&logoColor=white" alt="DOM"/>
-    </td>
-  </tr>
-</table>
+- [✨ O que faz](#-o-que-faz)
+- [📢 Antes e depois](#-antes-e-depois)
+- [🧭 Como funciona](#-como-funciona)
+- [📋 Requisitos](#-requisitos)
+- [📦 Instalação](#-instalação)
+- [🔊 Configuração de voz](#-configuração-de-voz)
+- [🩹 Solução de problemas](#-solução-de-problemas)
+- [❓ Perguntas frequentes](#-perguntas-frequentes)
+- [🧰 Para quem mantém](#-para-quem-mantém)
+- [📄 Licença e autor](#-licença-e-autor)
 
 ---
 
-## ✨ Funcionalidades
+## ✨ O que faz
 
-### 🎤 Interceptação de Áudio Inteligente
-* **Context Aware:** Analisa o padrão da string de chamada. Se detectar o prefixo "Dr.", redireciona para *Central de Diagnósticos*. Caso contrário, direciona para *Sala de Pré-Consulta*.
-* **Refinamento de Fala:** Remove redundâncias como "sala de exame 01 - matriz" e substitui por termos amigáveis ao paciente.
-* **Normalização:** Corrige erros gramaticais do sistema original (ex: "na consultório" para "no consultório").
+No painel do HOC (Hospital de Olhos), as chamadas da pré-consulta e dos exames chegam do Feegow como "sala de exame 01 - matriz". O script descobre qual é qual pela frase e avisa o paciente do jeito certo.
 
-### 🖥️ Manipulação de Interface (UI)
-* **Atualização Dinâmica:** Utiliza `MutationObserver` para alterar o texto visível na tela (`#ultimasGeral` e elementos de destaque) em sincronia com o áudio modificado.
-* **Fullscreen Nativo:** Adiciona um botão de controle de tela cheia persistente e não intrusivo na interface.
-* **Histórico Local:** Mantém um array local dos últimos pacientes chamados para garantir consistência entre o áudio e o texto exibido.
+| | Recurso | Em poucas palavras |
+| :---: | :--- | :--- |
+| 🎤 | **Fala por setor** | Chamada que começa com "Dr." vai para a **Central de Diagnósticos**; sem "Dr.", vai para a **Sala de Pré-Consulta**. Quem fala é a "Enfermagem". |
+| 🖥️ | **Texto da TV junto** | O destaque da chamada atual e a lista das últimas chamadas trocam "Sala de exame 01 - MATRIZ" pelo setor certo, igual ao que foi falado. |
+| ✍️ | **Frases mais naturais** | Corrige "na consultório" para "no consultório", tira o " - matriz", o espaço duplo depois de "dr." e o "paciente" de "está chamando paciente". |
+| ⛶ | **Botão Tela Cheia** | No canto superior esquerdo. Some quando a TV entra em tela cheia e volta quando sai. |
+| 🔊 | **Escolha de voz** | Botão **⚙️ Voz**: voz Google feminina pt-BR por padrão, velocidade, tom e volume, com botão de teste. |
+| 🔄 | **Atualiza sozinho** | O Tampermonkey busca versões novas neste repositório. |
+| 🔒 | **Tudo local** | Não envia nada para fora do navegador. A configuração de voz fica só naquele computador. |
 
-### 🔧 Developer Experience (DX)
-* **Console Visual:** Interface de logs flutuante injetada na página para debugging em produção sem necessidade de abrir o DevTools.
-* **Comandos de Simulação:** Ferramentas para testar fluxos sem depender de chamadas reais do sistema.
-
----
-
-## ⚙️ Configurações de Voz
-
-O botão **`⚙️ Voz`** (ao lado de "Tela Cheia", no canto superior esquerdo) abre um painel para escolher a voz das chamadas:
-
-* **Voz:** padrão é a **Google feminina pt-BR** ("Google português do Brasil"). Se ela não existir no PC/navegador, o script escolhe automaticamente a melhor voz feminina `pt-BR`/`pt` disponível e, em último caso, mantém a voz padrão do navegador — a fala nunca quebra por falta de voz.
-* **Velocidade / Tom / Volume:** sliders ajustáveis (0,5x–2x, 0–2, 0–100%).
-* **▶ Testar:** ouve uma amostra com a voz escolhida, sem precisar esperar uma chamada real.
-* **↺ Padrão:** volta tudo para o automático.
-* A voz ativa aparece em tempo real no topo do painel (verde = Google, amarelo = voz local, cinza = padrão do navegador).
-
-> A configuração é salva **apenas no próprio navegador** (`localStorage`, chave `feegow_tvcall_voz_cfg_v1`). Não há envio para servidor, VPS ou qualquer serviço externo.
-
-Também é possível abrir o painel pelo console do navegador: `FEEGOW_TV_VOZ.abrir()`.
+<p align="center">
+  <img src="assets/painel-voz.svg" alt="Ilustração dos botões Tela Cheia e Voz e do painel Configurações de Voz" width="560"><br>
+  <sub>Ilustração dos botões e do painel de voz (desenho, sem dados reais).</sub>
+</p>
 
 ---
 
-## 🚀 Instalação
+## 📢 Antes e depois
 
-1.  **Pré-requisito:** Instale a extensão **Tampermonkey** no seu navegador ([Chrome](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) | [Firefox](https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/)).
-2.  **Instalação do Script:**
-    * Crie um novo script no painel do Tampermonkey.
-    * Copie o código fonte do arquivo `Feegow Triagem - Interceptar e Modificar Fala.user.js`.
-    * Salve (Ctrl+S).
-3.  **Acesso:** O script será ativado automaticamente nas URLs:
-    * `https://core.feegow.com/tvcall/panelV3/*`
+*(Nomes fictícios, só para exemplo.)*
 
----
-
-## 🎮 Comandos de Teste
-
-Para validar o funcionamento sem aguardar pacientes reais, ative o modo debug (`debugMode = 1`) e utilize o input flutuante injetado na tela:
-
-| Comando | Descrição | Exemplo |
+| Chamada | 🔴 O Feegow falaria | 🟢 Com o script |
 | :--- | :--- | :--- |
-| `/testedr` | Simula chamada de **Médico/Consultório**. | `/testedr João Silva` |
-| `/testexames` | Simula chamada para **Central de Diagnósticos**. | `/testexames Maria Souza` |
-| `/testetriagem` | Simula chamada para **Pré-Consulta (Triagem)**. | `/testetriagem Pedro Santos` |
+| Pré-consulta | "Está chamando paciente Maria para atendimento na sala de exame 01 - matriz" | "Enfermagem está chamando Maria para Sala de Pré-Consulta." |
+| Exames | "Dr. está chamando paciente João para atendimento na sala de exame 01 - matriz" | "Enfermagem está chamando João para Central de Diagnósticos." |
+| Consultório | "Dr. está chamando paciente Pedro para atendimento na consultório 05 - matriz" | "Dr. está chamando Pedro para atendimento no consultório 05." |
 
 ---
 
-## 📢 Comparativo de Modificação
+## 🧭 Como funciona
 
-Abaixo, exemplos de como o script transforma a experiência:
-
-### Cenário 1: Triagem
-> **🔴 Original:** "Está chamando paciente Rafaela para atendimento na sala de exame 01 - matriz"
->
-> **🟢 Modificado:** "Enfermagem está chamando Rafaela para Sala de Pré-Consulta."
-
-### Cenário 2: Exames
-> **🔴 Original:** "Dr. está chamando paciente João para atendimento na sala de exame 01 - matriz"
->
-> **🟢 Modificado:** "Enfermagem está chamando João para Central de Diagnósticos."
-
----
-
-## 🐛 Debug & Logs
-
-O script possui um sistema robusto de logs condicionais. Para ativar, altere a variável no início do código:
-
-```javascript
-const debugMode = 1; // 0 = Desativado (Prod), 1 = Ativado (Dev)
-
+```mermaid
+flowchart TD
+    A([📺 Painel vai falar uma chamada]) --> B[Script intercepta a fala<br/>speechSynthesis.speak]
+    B --> C{É chamada para<br/>sala de exame 01?}
+    C -->|sim, começa com Dr.| D[Setor: Central de Diagnósticos]
+    C -->|sim, sem Dr.| E[Setor: Sala de Pré-Consulta]
+    C -->|não| F[Só corrige a gramática]
+    D --> G[Guarda nome + setor<br/>das 5 últimas chamadas]
+    E --> G
+    G --> H[🖥️ Troca o texto na TV]
+    G --> I[Monta: Enfermagem está<br/>chamando NOME para SETOR.]
+    I --> J[Aplica a voz escolhida]
+    F --> J
+    H -.->|a lista da TV muda| K[[👀 Observador da lista<br/>reaplica o setor certo]]
+    J --> L([🔊 Navegador fala])
 ```
 
+O script não grava nada no Feegow: ele só muda o que o navegador do painel fala e mostra. Os detalhes técnicos (seletores da tela, escolha automática da voz, modo de depuração) estão em [docs/AVANCADO.md](docs/AVANCADO.md).
+
+---
+
+## 📋 Requisitos
+
+| | Item | Observação |
+| :---: | :--- | :--- |
+| 🌐 | **Google Chrome** ou **Microsoft Edge** | A voz Google pt-BR existe no Chrome. Em outros navegadores o script usa a melhor voz pt disponível. |
+| 🐒 | **Extensão Tampermonkey** | [Chrome](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Firefox](https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/) |
+| 📺 | **Painel de TV do Feegow** | Páginas `https://core.feegow.com/tvcall/panelV3/...`, abertas no computador ligado à TV. |
+| 🔈 | **Som ligado** | Na TV ou na caixa de som do computador do painel. |
+
+---
+
+## 📦 Instalação
+
+1. Instale o **Tampermonkey** no navegador do computador do painel (links em [Requisitos](#-requisitos)).
+2. Clique em **[⬇️ Instalar o script](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/raw/refs/heads/main/Feegow%20Triagem%20-%20Interceptar%20e%20Modificar%20Fala.user.js)**. O Tampermonkey abre a tela de instalação: clique em **Instalar**.
+3. Abra o painel de TV do Feegow e recarregue a página (F5).
+4. Os botões **Tela Cheia** e **⚙️ Voz** aparecem no canto superior esquerdo. Clique em **Tela Cheia** e pronto.
+
+> [!NOTE]
+> No Chrome recente, a extensão pode exigir o **Modo do desenvolvedor** ligado em `chrome://extensions` (ou a opção "Permitir scripts do usuário" nos detalhes da extensão) para executar userscripts.
+
+> [!WARNING]
+> Se o script antigo ([Ajuste na Fala de Chamada](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada)) estiver instalado, **desative-o**: os dois mexem na mesma fala.
+
+Instalado pelo link acima, o script se atualiza sozinho. Se você colou o código à mão num script novo, a atualização automática não vale: reinstale pelo link.
+
+---
+
+## 🔊 Configuração de voz
+
+Clique em **⚙️ Voz** (ao lado de **Tela Cheia**):
+
+| Opção | O que faz |
+| :--- | :--- |
+| **Voz** | Padrão: **Automático (Google feminina pt-BR)**. Se essa voz não existir no computador, o script escolhe a melhor voz feminina pt-BR/pt disponível e, em último caso, a voz padrão do navegador. A fala nunca deixa de sair por falta de voz. |
+| **Velocidade / Tom / Volume** | Controles deslizantes (velocidade de 0,5x a 2x, tom de 0 a 2, volume de 0 a 100%). |
+| **▶ Testar** | Fala uma frase de exemplo com a voz escolhida, sem esperar uma chamada real. |
+| **↺ Padrão** | Volta tudo para o automático. |
+
+No topo do painel aparece a voz ativa: verde = Google, amarelo = voz local, cinza = voz padrão do navegador.
+
+A escolha fica salva **só naquele navegador**, sem envio para servidor nenhum. Também dá para abrir o painel pelo console do navegador (F12) com `FEEGOW_TV_VOZ.abrir()`.
+
+---
+
+## 🩹 Solução de problemas
+
+| Sintoma | O que fazer |
+| :--- | :--- |
+| 🔘 Os botões Tela Cheia e Voz não aparecem | Confira se o script está **ativo** no Tampermonkey, se o endereço é `core.feegow.com/tvcall/panelV3/...` e se o Modo do desenvolvedor está ligado (veja [Instalação](#-instalação)). Em tela cheia, o botão Tela Cheia some de propósito. |
+| 🗣️ Fala "sala de exame 01 - matriz" do jeito antigo | O Feegow pode ter mudado a frase da chamada. Ligue o modo de depuração ([docs/AVANCADO.md](docs/AVANCADO.md#modo-de-depuração)) para ver o texto original recebido. |
+| 🖥️ A voz está certa, mas a TV mostra "Sala de exame 01 - MATRIZ" | O texto da TV só é trocado para chamadas que passaram pelo script **depois** que a página abriu. Chamadas de antes de recarregar a página continuam com o texto original. |
+| 🔇 Não sai som | Confira o volume do computador e da TV, e o **Volume** no painel ⚙️ Voz. O navegador pode bloquear som até alguém clicar na página: clique uma vez em **Tela Cheia**. |
+| 🤖 A voz ficou masculina ou robótica | A voz Google pt-BR não está disponível nesse computador. Escolha outra em **⚙️ Voz** e use **▶ Testar**. |
+| 🔁 Escolhi uma voz e ela voltou para outra | A voz escolhida não foi encontrada (por exemplo, outro navegador ou voz removida do Windows). O script usa a automática nesse caso. Escolha de novo. |
+
+---
+
+## ❓ Perguntas frequentes
+
 <details>
-<summary><strong>📂 Clique para ver detalhes da Interface Visual de Logs</strong></summary>
+<summary><b>O script altera alguma coisa no Feegow?</b></summary>
 
+Não. Ele só muda o que o navegador do painel fala e mostra. Nada é gravado no sistema, e o que aparece nos outros computadores continua igual.
+</details>
 
+<details>
+<summary><b>Como o script sabe se é pré-consulta ou exames?</b></summary>
 
+Pela frase que o Feegow manda falar: chamada para a sala de exame 01 que começa com "Dr." é de exames (Central de Diagnósticos); sem "Dr.", é de pré-consulta.
+</details>
 
-Quando ativo, uma janela preta translúcida aparecerá no canto direito contendo:
+<details>
+<summary><b>As chamadas dos consultórios também mudam?</b></summary>
 
-* Timestamp preciso de cada ação.
-* Propriedades da voz (Rate, Pitch, Volume).
-* Texto original *vs* Texto modificado.
-* Status dos seletores DOM (se encontrou ou não os elementos HTML).
-* Logs de transição de tela cheia.
+Só na gramática: "na consultório" vira "no consultório" e some o " - matriz". O setor e o médico continuam os do Feegow.
+</details>
 
-Esta interface usa CSS injetado dinamicamente para não interferir no layout original do Feegow.
+<details>
+<summary><b>Serve para outra clínica?</b></summary>
 
+Só com ajuste no código: os nomes de setor ("Sala de Pré-Consulta", "Central de Diagnósticos") e a frase reconhecida ("sala de exame 01 - matriz") são os do HOC.
 </details>
 
 ---
 
-## ⚠️ Notas Importantes
+## 🧰 Para quem mantém
 
-* **Ambiente:** Desenvolvido especificamente para a estrutura DOM do Feegow v3. Alterações no ID dos elementos pelo fornecedor podem requerer manutenção neste script.
-* **Performance:** O `MutationObserver` está configurado para observar apenas a subárvore relevante (`#ultimasGeral`), minimizando impacto na memória do navegador.
+| Documento | Conteúdo |
+| :--- | :--- |
+| 📘 [docs/AVANCADO.md](docs/AVANCADO.md) | Regras de fala em detalhe, seletores da tela, escolha automática da voz, modo de depuração com comandos de teste, endereços cobertos e como publicar uma versão. |
+| 📜 [docs/HISTORICO.md](docs/HISTORICO.md) | Histórico de versões. |
+
+> [!IMPORTANT]
+> Ao publicar, aumente o `@version` **no `.user.js` e no `.meta.js`** (os dois precisam ser iguais). Sem isso, o Tampermonkey não percebe a versão nova.
 
 ---
 
-## 📄 Licença
+## 📄 Licença e autor
 
-Este projeto está sob a licença **MIT**. Veja o arquivo [LICENSE] para mais detalhes.
+Distribuído sob a **Licença MIT**. Veja [LICENSE](LICENSE).
 
----
-
-<div align="center">
-
-**Desenvolvido por Nicolas Bonza Cavalari Borges**
-
-
-
-
-
-*HOC Hospital de Olhos de Caraguatatuba*
-
-</div>
+Criado por **Nicolas Bonza Cavalari Borges**.
