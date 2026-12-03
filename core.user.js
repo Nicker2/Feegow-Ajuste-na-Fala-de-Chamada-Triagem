@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Feegow TV - Fala de Chamada Core Injector
 // @namespace    https://github.com/Nicker2
-// @version      1.0.0
+// @version      1.1.0
 // @description  Baixa do GitHub e executa o script da fala de chamada do painel de TV do Feegow, com cache de 60 minutos e cópia de reserva.
 // @author       Nicolas Bonza Cavalari Borges
 // @downloadURL  https://raw.githubusercontent.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/main/core.user.js
@@ -30,11 +30,22 @@
     const versaoCore = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '';
     const coreAtualizado = !!versaoCore && GM_getValue('core_versao', '') !== versaoCore;
 
+    let versaoRodando = '';
+    const versaoDe = codigo => (String(codigo).match(/@version\s+([\d.]+)/) || [])[1] || '';
+    const maisNova = (a, b) => {
+        const x = a.split('.').map(Number), y = b.split('.').map(Number);
+        for (let i = 0; i < Math.max(x.length, y.length); i++) {
+            if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+        }
+        return false;
+    };
+
     // Executa no contexto da página, igual ao script instalado avulso (@grant none):
     // enxerga o speechSynthesis do painel e não recebe as permissões do Core.
     function executar(codigo, origem) {
         try {
             unsafeWindow.eval(codigo);
+            versaoRodando = versaoDe(codigo);
             console.log('[Core TV] Script executado a partir de ' + origem + '.');
             return true;
         } catch (e) {
@@ -85,7 +96,67 @@
         });
     }
 
-    if (agora - ultimoFetch > TEMPO_CACHE_MINUTOS * 60 * 1000 || !scriptEmCache || coreAtualizado) {
+    // ----- Recarga automática -----
+    // De hora em hora procura versão nova. Se houver, espera 1 minuto seguido sem fala nem bip,
+    // confirma que o painel responde e recarrega. O código baixado fica pendente e roda na recarga.
+    function painelOcupado() {
+        const voz = unsafeWindow.speechSynthesis;
+        const audio = unsafeWindow.document.getElementById('audio');
+        return !!(voz && (voz.speaking || voz.pending)) || !!(audio && !audio.paused && !audio.ended);
+    }
+
+    let esperandoRecarga = false;
+    function recarregarQuandoLivre(codigo) {
+        esperandoRecarga = true;
+        let segundosLivre = 0;
+        const timer = setInterval(() => {
+            segundosLivre = painelOcupado() ? 0 : segundosLivre + 1;
+            if (segundosLivre < 60) return;
+            clearInterval(timer);
+            // Sem rede, recarregar deixaria a TV numa página de erro: desiste e tenta na próxima hora
+            fetch(location.href, { cache: 'no-store' }).then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                if (painelOcupado()) { recarregarQuandoLivre(codigo); return; }
+                GM_setValue('codigo_pendente', codigo);
+                location.reload();
+            }).catch(e => {
+                esperandoRecarga = false;
+                console.warn('[Core TV] Painel não respondeu, recarga adiada:', e);
+            });
+        }, 1000);
+    }
+
+    setInterval(() => {
+        if (esperandoRecarga || !versaoRodando) return;
+        GM_xmlhttpRequest({
+            method: 'GET',
+            url: URL_SCRIPT + '?nocache=' + Date.now(),
+            timeout: 30000,
+            onload: function(response) {
+                const codigo = (response && response.responseText) || '';
+                if (!response || response.status !== 200 || codigo.indexOf('// ==UserScript==') < 0) return;
+                const nova = versaoDe(codigo);
+                // Versão que já falhou ao iniciar não provoca nova recarga
+                if (esperandoRecarga || !maisNova(nova, versaoRodando) || nova === GM_getValue('versao_com_falha', '')) return;
+                console.log('[Core TV] Versão ' + nova + ' encontrada. Recarrega quando o painel estiver em silêncio.');
+                recarregarQuandoLivre(codigo);
+            }
+        });
+    }, TEMPO_CACHE_MINUTOS * 60 * 1000);
+
+    const pendente = GM_getValue('codigo_pendente', '');
+    if (pendente) GM_setValue('codigo_pendente', '');
+
+    if (pendente) {
+        if (executar(pendente, 'GitHub (recarga automática)')) {
+            GM_setValue('cached_script', pendente);
+            GM_setValue('last_fetch_time', agora);
+            if (versaoCore) GM_setValue('core_versao', versaoCore);
+        } else {
+            GM_setValue('versao_com_falha', versaoDe(pendente));
+            falhou('A versão nova falhou ao iniciar.', 1);
+        }
+    } else if (agora - ultimoFetch > TEMPO_CACHE_MINUTOS * 60 * 1000 || !scriptEmCache || coreAtualizado) {
         baixar(1);
     } else {
         executar(scriptEmCache, 'memória local');

@@ -6,6 +6,12 @@
 
 ---
 
+### Core 1.1.0 (03/12/2026): recarga automática
+
+- De hora em hora o Core procura versão nova (número de `@version` maior). Se houver, espera 1 minuto sem fala nem bip, confirma que o painel responde e recarrega.
+- Versão que falha ao iniciar não provoca recargas repetidas; a cópia de reserva assume.
+- Para voltar atrás, publique o código antigo com um número de versão **maior**.
+
 ### 2.4.1 e Core 1.0.0 (03/12/2026): Core injetor
 
 - Novo `core.user.js`, no modelo do Feegow Enhanced Suite: baixa o script do GitHub, com cache de 60 minutos e cópia de reserva.

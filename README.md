@@ -131,7 +131,7 @@ O script não grava nada no Feegow: ele só muda o que o navegador do painel fal
 
 ### Pelo Core (atualiza mais rápido)
 
-Em vez do script, instale o **[Core](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/raw/refs/heads/main/core.user.js)**, no mesmo modelo do Feegow Enhanced Suite. Ao abrir ou recarregar o painel, ele baixa a versão mais nova do GitHub (no máximo uma vez a cada 60 minutos) e guarda uma cópia para quando a internet falhar. Com o Core instalado, **desative o script avulso**. Uma página que já está aberta só muda quando recarrega.
+Em vez do script, instale o **[Core](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/raw/refs/heads/main/core.user.js)**, no mesmo modelo do Feegow Enhanced Suite. Ao abrir ou recarregar o painel, ele baixa a versão mais nova do GitHub (no máximo uma vez a cada 60 minutos) e guarda uma cópia para quando a internet falhar. Com o Core instalado, **desative o script avulso**. Com o painel aberto, ele procura versão nova de hora em hora e recarrega a página sozinho depois de 1 minuto sem fala nem bip. A recarga tira o painel da tela cheia do botão: prefira **F11** no computador da TV.
 
 Instalado pelo link acima, o script se atualiza sozinho. Se você colou o código à mão num script novo, a atualização automática não vale: reinstale pelo link.
 
