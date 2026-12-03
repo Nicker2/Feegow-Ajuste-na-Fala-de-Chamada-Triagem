@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Interceptar e Modificar Fala e Texto na Tela (Atualizado com Nomes e Diferenciação de Setores) - Otimizado
 // @namespace    https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem
-// @version      2.4.0
+// @version      2.4.1
 // @description  Modifica a fala e o texto na tela, diferenciando chamadas de pré-consulta (Sala de Pré-Consulta) e exames (Central de Diagnósticos), com botão de tela cheia no canto superior esquerdo.
 // @match        https://core.feegow.com/tvcall/panelV3/vvAM/*
 // @match        https://core.feegow.com/tvcall/panelV3/pzMY/7
@@ -14,6 +14,10 @@
 
 (function() {
     'use strict';
+
+    // Evita rodar duas vezes se o Core e o script avulso estiverem instalados juntos
+    if (window.__feegowTvFalaAtivo) return;
+    window.__feegowTvFalaAtivo = true;
 
     const debugMode = 0; // 1 para habilitar os logs, 0 para desabilitar
     let ultimosPacientes = []; // Declare e inicialize ultimosPacientes

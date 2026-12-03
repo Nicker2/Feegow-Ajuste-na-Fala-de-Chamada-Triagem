@@ -13,7 +13,7 @@
   <img alt="Userscript Tampermonkey" src="https://img.shields.io/badge/userscript-Tampermonkey-00485B?logo=tampermonkey&logoColor=white">
   <img alt="Chrome | Edge" src="https://img.shields.io/badge/navegador-Chrome%20%7C%20Edge-4285F4?logo=googlechrome&logoColor=white">
   <img alt="Plataforma Feegow" src="https://img.shields.io/badge/plataforma-Feegow%20painel%20de%20TV-2ea44f">
-  <img alt="Versão 2.4.0" src="https://img.shields.io/badge/vers%C3%A3o-2.4.0-blue">
+  <img alt="Versão 2.4.1" src="https://img.shields.io/badge/vers%C3%A3o-2.4.1-blue">
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/github/license/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem?label=licen%C3%A7a"></a>
   <img alt="Último commit" src="https://img.shields.io/github/last-commit/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem?label=%C3%BAltima%20atualiza%C3%A7%C3%A3o">
 </p>
@@ -128,6 +128,10 @@ O script não grava nada no Feegow: ele só muda o que o navegador do painel fal
 
 > [!WARNING]
 > Se o script antigo ([Ajuste na Fala de Chamada](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada)) estiver instalado, **desative-o**: os dois mexem na mesma fala.
+
+### Pelo Core (atualiza mais rápido)
+
+Em vez do script, instale o **[Core](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/raw/refs/heads/main/core.user.js)**, no mesmo modelo do Feegow Enhanced Suite. Ao abrir ou recarregar o painel, ele baixa a versão mais nova do GitHub (no máximo uma vez a cada 60 minutos) e guarda uma cópia para quando a internet falhar. Com o Core instalado, **desative o script avulso**. Uma página que já está aberta só muda quando recarrega.
 
 Instalado pelo link acima, o script se atualiza sozinho. Se você colou o código à mão num script novo, a atualização automática não vale: reinstale pelo link.
 

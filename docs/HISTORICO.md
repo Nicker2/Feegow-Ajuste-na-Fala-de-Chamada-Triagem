@@ -2,9 +2,14 @@
 
 > Voltar para o [README](../README.md). O histórico completo, commit a commit, está no [log do GitHub](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/commits/main).
 
-## Versão atual: 2.4.0
+## Versão atual: 2.4.1
 
 ---
+
+### 2.4.1 e Core 1.0.0 (03/12/2026): Core injetor
+
+- Novo `core.user.js`, no modelo do Feegow Enhanced Suite: baixa o script do GitHub, com cache de 60 minutos e cópia de reserva.
+- O script não roda duas vezes se o Core e o avulso estiverem instalados juntos.
 
 ### 2.4.0 (03/12/2026): nomes novos dos locais da Matriz
 
