@@ -13,7 +13,7 @@
   <img alt="Userscript Tampermonkey" src="https://img.shields.io/badge/userscript-Tampermonkey-00485B?logo=tampermonkey&logoColor=white">
   <img alt="Chrome | Edge" src="https://img.shields.io/badge/navegador-Chrome%20%7C%20Edge-4285F4?logo=googlechrome&logoColor=white">
   <img alt="Plataforma Feegow" src="https://img.shields.io/badge/plataforma-Feegow%20painel%20de%20TV-2ea44f">
-  <img alt="Versão 2.3.0" src="https://img.shields.io/badge/vers%C3%A3o-2.3.0-blue">
+  <img alt="Versão 2.4.0" src="https://img.shields.io/badge/vers%C3%A3o-2.4.0-blue">
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/github/license/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem?label=licen%C3%A7a"></a>
   <img alt="Último commit" src="https://img.shields.io/github/last-commit/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem?label=%C3%BAltima%20atualiza%C3%A7%C3%A3o">
 </p>
@@ -50,12 +50,13 @@
 
 ## ✨ O que faz
 
-No painel do HOC (Hospital de Olhos), as chamadas da pré-consulta e dos exames chegam do Feegow como "sala de exame 01 - matriz". O script descobre qual é qual pela frase e avisa o paciente do jeito certo.
+No painel do HOC (Hospital de Olhos), as chamadas da pré-consulta e dos exames chegam do Feegow como "SALA 01 - EXAMES - TERREO - MATRIZ" (antes, "Sala de exame 01 - MATRIZ"). O script descobre qual é qual pela frase e avisa o paciente do jeito certo.
 
 | | Recurso | Em poucas palavras |
 | :---: | :--- | :--- |
-| 🎤 | **Fala por setor** | Chamada que começa com "Dr." vai para a **Central de Diagnósticos**; sem "Dr.", vai para a **Sala de Pré-Consulta**. Quem fala é a "Enfermagem". |
-| 🖥️ | **Texto da TV junto** | O destaque da chamada atual e a lista das últimas chamadas trocam "Sala de exame 01 - MATRIZ" pelo setor certo, igual ao que foi falado. |
+| 🎤 | **Fala por setor** | Na sala de exames 01, chamada que começa com "Dr." ou "Dra." vai para a **Central de Diagnósticos**; sem "Dr.", vai para a **Sala de Pré-Consulta**. Quem fala é a "Enfermagem". |
+| 🖥️ | **Texto da TV junto** | O destaque da chamada atual e a lista das últimas chamadas trocam a sala de exames 01 pelo setor certo, igual ao que foi falado. |
+| 🏢 | **Número e andar** | Os demais locais da Matriz são falados e mostrados com número e andar: "no consultório 7, no primeiro andar". |
 | ✍️ | **Frases mais naturais** | Corrige "na consultório" para "no consultório", tira o " - matriz", o espaço duplo depois de "dr." e o "paciente" de "está chamando paciente". |
 | ⛶ | **Botão Tela Cheia** | No canto superior esquerdo. Some quando a TV entra em tela cheia e volta quando sai. |
 | 🔊 | **Escolha de voz** | Botão **⚙️ Voz**: voz Google feminina pt-BR por padrão, velocidade, tom e volume, com botão de teste. |
@@ -77,7 +78,7 @@ No painel do HOC (Hospital de Olhos), as chamadas da pré-consulta e dos exames 
 | :--- | :--- | :--- |
 | Pré-consulta | "Está chamando paciente Maria para atendimento na sala de exame 01 - matriz" | "Enfermagem está chamando Maria para Sala de Pré-Consulta." |
 | Exames | "Dr. está chamando paciente João para atendimento na sala de exame 01 - matriz" | "Enfermagem está chamando João para Central de Diagnósticos." |
-| Consultório | "Dr. está chamando paciente Pedro para atendimento na consultório 05 - matriz" | "Dr. está chamando Pedro para atendimento no consultório 05." |
+| Consultório | "Dr. está chamando paciente Pedro para atendimento na consultório 05 - terreo - matriz" | "Dr. está chamando Pedro para atendimento no consultório 5, no térreo." |
 
 ---
 

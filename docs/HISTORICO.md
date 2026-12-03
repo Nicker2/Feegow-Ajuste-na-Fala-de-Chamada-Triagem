@@ -2,9 +2,20 @@
 
 > Voltar para o [README](../README.md). O histórico completo, commit a commit, está no [log do GitHub](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/commits/main).
 
-## Versão atual: 2.3.0
+## Versão atual: 2.4.0
 
 ---
+
+### 2.4.0 (03/12/2026): nomes novos dos locais da Matriz
+
+- Consultórios, psiquiatria, HOC Derma, lente de contato e salas de exames 02 e 03 são falados e mostrados com número e andar, por exemplo "no consultório 7, no primeiro andar" e "Consultório 07 - 1º andar".
+- Sala de exames 01: chamada que começa com "Dra." (o painel fala "Doutora") vai para a Central de Diagnósticos, igual a "Dr.".
+- Outras unidades e centros cirúrgicos continuam como estavam.
+
+### 2.3.1 (03/12/2026, não publicada separadamente): novo nome da sala de exames
+
+- O local mudou de nome no Feegow: de "Sala de exame 01 - MATRIZ" para "SALA 01 - EXAMES - TERREO - MATRIZ". O script reconhece os dois, na fala e no texto da TV.
+- Vale só para a sala 01 da Matriz.
 
 ### 2.3.0 (12/11/2026): configurações de voz
 

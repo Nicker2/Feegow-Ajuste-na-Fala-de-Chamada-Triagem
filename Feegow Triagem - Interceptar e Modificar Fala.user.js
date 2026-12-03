@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Interceptar e Modificar Fala e Texto na Tela (Atualizado com Nomes e Diferenciação de Setores) - Otimizado
 // @namespace    https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem
-// @version      2.3.0
+// @version      2.4.0
 // @description  Modifica a fala e o texto na tela, diferenciando chamadas de pré-consulta (Sala de Pré-Consulta) e exames (Central de Diagnósticos), com botão de tela cheia no canto superior esquerdo.
 // @match        https://core.feegow.com/tvcall/panelV3/vvAM/*
 // @match        https://core.feegow.com/tvcall/panelV3/pzMY/7
@@ -17,6 +17,60 @@
 
     const debugMode = 0; // 1 para habilitar os logs, 0 para desabilitar
     let ultimosPacientes = []; // Declare e inicialize ultimosPacientes
+
+    // Nomes da sala de exames 01 da Matriz no cadastro de Locais do Feegow:
+    //   antigo: "Sala de exame 01 - MATRIZ"
+    //   novo:   "SALA 01 - EXAMES - TERREO - MATRIZ"
+    const SALA_EXAME_01 = String.raw`(?:sala\s+de\s+exames?\s+01|sala\s+01\s*-\s*exames?(?:\s*-\s*t[eé]rreo)?)\s*-\s*matriz`;
+    const regexSalaExame01 = new RegExp(SALA_EXAME_01, 'i');
+
+    // Traduz os demais locais da Matriz para um texto mais natural: { fala, tela }.
+    // Devolve null para a sala de exames 01 (tratada à parte), outras unidades e nomes desconhecidos.
+    function localAmigavel(bruto) {
+        const t = String(bruto || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+            .replace(/\s*-\s*/g, ' - ').replace(/\s+/g, ' ').trim();
+        const dois = n => String(Number(n)).padStart(2, '0');
+        const ORDINAIS = { 1: 'primeiro', 2: 'segundo', 3: 'terceiro', 4: 'quarto', 5: 'quinto' };
+        const andar = texto => {
+            const n = parseInt(texto, 10); // NaN = térreo
+            return n ? { fala: `no ${ORDINAIS[n] || n + 'º'} andar`, tela: `${n}º andar` } : { fala: 'no térreo', tela: 'Térreo' };
+        };
+        const ANDAR = '(TERREO|\\d+O? ANDAR)';
+        let m;
+
+        if ((m = t.match(new RegExp(`^CONSULTORIO (\\d+) - ${ANDAR} - MATRIZ$`)))) {
+            const a = andar(m[2]);
+            return { fala: `no consultório ${Number(m[1])}, ${a.fala}`, tela: `Consultório ${dois(m[1])} - ${a.tela}` };
+        }
+        if ((m = t.match(new RegExp(`^CONSULTORIO - PSIQUIATR(?:A|IA) - ${ANDAR}(?: - MATRIZ)?$`)))) {
+            const a = andar(m[1]);
+            return { fala: `no consultório de psiquiatria, ${a.fala}`, tela: `Psiquiatria - ${a.tela}` };
+        }
+        if ((m = t.match(new RegExp(`^HOC DERMA - MATRIZ ${ANDAR} - (?:CONSULTORIO (\\d+)(?: - .*)?|SALA DE (PROCEDIMENTO|TECNOLOGIA|SPA))$`)))) {
+            const a = andar(m[1]);
+            if (m[2]) return { fala: `na HOC Derma, consultório ${Number(m[2])}, ${a.fala}`, tela: `HOC Derma - Consultório ${dois(m[2])} - ${a.tela}` };
+            const sala = { PROCEDIMENTO: 'Procedimento', TECNOLOGIA: 'Tecnologia', SPA: 'SPA' }[m[3]];
+            return { fala: `na HOC Derma, sala de ${sala.toLowerCase()}, ${a.fala}`, tela: `HOC Derma - ${sala} - ${a.tela}` };
+        }
+        if ((m = t.match(new RegExp(`^SALA DE LENTE DE CONTATO - ${ANDAR} - MATRIZ$`)))) {
+            const a = andar(m[1]);
+            return { fala: `na sala de lente de contato, ${a.fala}`, tela: `Lente de Contato - ${a.tela}` };
+        }
+        if ((m = t.match(new RegExp(`^SALA (\\d+) - EXAMES? - ${ANDAR} - MATRIZ$`))) && Number(m[1]) !== 1) {
+            const a = andar(m[2]);
+            return { fala: `na sala de exames ${Number(m[1])}, ${a.fala}`, tela: `Sala de Exames ${dois(m[1])} - ${a.tela}` };
+        }
+        return null;
+    }
+
+    // Só troca parágrafos cujo texto inteiro é um local conhecido (nunca nomes de pacientes)
+    function normalizarLocaisNaTela() {
+        document.querySelectorAll('p.fonteMedia.colorBlue, #ultimasGeral td p').forEach(p => {
+            if (p.children.length) return;
+            const local = localAmigavel(p.textContent);
+            if (local && p.textContent !== local.tela) p.textContent = local.tela;
+        });
+    }
 
     const log = (message, speak = false) => {
         if (debugMode) {
@@ -718,7 +772,7 @@
             const setor = ultimoPaciente.setor;
 
             const elementoFonteMedia = document.querySelector('p.fonteMedia.colorBlue');
-            if (elementoFonteMedia && elementoFonteMedia.textContent.includes("Sala de exame 01 - MATRIZ")) {
+            if (elementoFonteMedia && regexSalaExame01.test(elementoFonteMedia.textContent)) {
                 const novoSetor = setor === "Central de Diagnósticos" ? "Central de Diagnósticos" : setor === "Sala de Pré-Consulta" ? "Sala de Pré-Consulta" : "Sala de Exames 01";
                 log(`[Info] Elemento p.fonteMedia.colorBlue encontrado com texto: "${elementoFonteMedia.textContent.trim()}". Alterando para "${novoSetor}".`);
                 elementoFonteMedia.textContent = novoSetor;
@@ -750,7 +804,7 @@
             const nomeElement = td.querySelector('p:first-of-type');
             const setorElement = td.querySelector('p:last-of-type');
 
-            if (nomeElement && setorElement && setorElement.textContent.includes("Sala de exame 01 - MATRIZ")) {
+            if (nomeElement && setorElement && regexSalaExame01.test(setorElement.textContent)) {
                 const nomePaciente = nomeElement.textContent.trim();
                 log(`[Observer] TD ${index + 1}: Nome encontrado: ${nomePaciente}, Setor encontrado: ${setorElement.textContent.trim()}`);
 
@@ -784,6 +838,7 @@
                     alterarTextoNaTela();
                 }
             });
+            normalizarLocaisNaTela();
             observer.observe(alvo, { childList: true, subtree: true });
         });
 
@@ -796,6 +851,7 @@
     }
 
     observarMudancasUltimasGeral();
+    normalizarLocaisNaTela();
 
     window.speechSynthesis.speak = function(utterance) {
         log("[Interceptação] Função 'speak' foi chamada.");
@@ -811,14 +867,15 @@
         const textoOriginal = utterance.text.toLowerCase();
         log(`[Interceptação] Texto convertido para minúsculas: ${textoOriginal}`);
 
-        const comecaComDr = utterance.text.startsWith("dr.  ");
+        // O painel troca "Dra." por "Doutora" antes de falar
+        const comecaComDr = /^(?:dr\.|dra\.|doutora)\s{2}/i.test(utterance.text);
         if (comecaComDr) {
             log(`[Interceptação] A chamada começa com "dr." seguido de dois espaços.`);
         } else {
             log(`[Interceptação] A chamada NÃO começa com "dr." seguido de dois espaços.`);
         }
 
-        const regexNomePaciente = /(?:dr\.\s{2})?está chamando paciente ([a-zA-ZÀ-ÿ\s'-]+) para atendimento na sala de exame 01 - matriz/i;
+        const regexNomePaciente = new RegExp(String.raw`(?:dr\.\s{2})?está chamando paciente ([a-zA-ZÀ-ÿ\s'-]+) para atendimento na ${SALA_EXAME_01}`, 'i');
         const match = utterance.text.match(regexNomePaciente);
 
         if (match) {
@@ -835,6 +892,14 @@
 
             alterarTextoNaTela();
             modificarUltimasGeral();
+        } else {
+            const partes = utterance.text.match(/^([\s\S]*para atendimento )n[ao] ([\s\S]+?)\s*\.?\s*$/i);
+            const local = partes && localAmigavel(partes[2]);
+            if (local) {
+                utterance.text = `${partes[1]}${local.fala}.`;
+                log(`[Modificação] Local traduzido na fala: ${utterance.text}`);
+                normalizarLocaisNaTela();
+            }
         }
 
         if (utterance.text.includes("atendimento na consultório")) {

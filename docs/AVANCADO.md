@@ -38,7 +38,8 @@ O script substitui `window.speechSynthesis.speak` por uma versão própria, que 
 
 | # | Condição | Resultado |
 | :---: | :--- | :--- |
-| 1 | O texto casa com `(dr.␣␣)?está chamando paciente NOME para atendimento na sala de exame 01 - matriz` (sem diferenciar maiúsculas; o nome aceita letras acentuadas, espaço, apóstrofo e hífen) | Setor = **Central de Diagnósticos** se o texto começa com `dr.` seguido de **dois espaços**; senão, **Sala de Pré-Consulta**. O texto vira `Enfermagem está chamando NOME para SETOR.`, o par nome/setor entra na lista das últimas chamadas e o texto da tela é atualizado. |
+| 1 | O texto casa com `(dr.␣␣)?está chamando paciente NOME para atendimento na sala 01 - exames - terreo - matriz` (ou o nome antigo, `sala de exame 01 - matriz`; sem diferenciar maiúsculas; o nome aceita letras acentuadas, espaço, apóstrofo e hífen) | Setor = **Central de Diagnósticos** se o texto começa com `dr.`, `dra.` ou `doutora` seguido de **dois espaços**; senão, **Sala de Pré-Consulta**. O texto vira `Enfermagem está chamando NOME para SETOR.`, o par nome/setor entra na lista das últimas chamadas e o texto da tela é atualizado. |
+| 1b | Não casou com a regra 1 e o local é conhecido por `localAmigavel()` | O local vira texto com número e andar, por exemplo `no consultório 7, no primeiro andar`. |
 | 2 | Contém `atendimento na consultório` | Vira `atendimento no consultório`. |
 | 3 | Contém `dr.␣␣` (dois espaços) | Vira `dr.␣` (um espaço). |
 | 4 | Contém ` - matriz` | Vira `.`. |
@@ -56,8 +57,9 @@ A lista das últimas chamadas guarda no máximo **5** pacientes (nome em maiúsc
 
 | Ponto da tela | Seletor | O que muda |
 | :--- | :--- | :--- |
-| Destaque da chamada atual | `p.fonteMedia.colorBlue` | Se contém `Sala de exame 01 - MATRIZ`, recebe o setor da chamada mais recente. |
-| Lista das últimas chamadas | `#ultimasGeral td` (1º e último `<p>` de cada célula) | Se o setor da célula contém `Sala de exame 01 - MATRIZ` e o nome está na lista das últimas chamadas, recebe o setor guardado. |
+| Destaque da chamada atual | `p.fonteMedia.colorBlue` | Se é a sala de exames 01 da Matriz, recebe o setor da chamada mais recente. |
+| Lista das últimas chamadas | `#ultimasGeral td` (1º e último `<p>` de cada célula) | Se o setor da célula é a sala de exames 01 da Matriz e o nome está na lista das últimas chamadas, recebe o setor guardado. |
+| Demais locais da Matriz | os dois acima | `normalizarLocaisNaTela()` troca o parágrafo se o texto inteiro for um local conhecido, mesmo em chamadas de antes da recarga. |
 
 Um `MutationObserver` em `#ultimasGeral` reaplica a troca sempre que o Feegow redesenha a lista. Durante a troca, o observador se desliga e religa, para não reagir à própria mudança.
 
