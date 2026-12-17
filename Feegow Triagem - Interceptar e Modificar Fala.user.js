@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Interceptar e Modificar Fala e Texto na Tela (Atualizado com Nomes e Diferenciação de Setores) - Otimizado
 // @namespace    https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem
-// @version      2.4.1
+// @version      2.4.2
 // @description  Modifica a fala e o texto na tela, diferenciando chamadas de pré-consulta (Sala de Pré-Consulta) e exames (Central de Diagnósticos), com botão de tela cheia no canto superior esquerdo.
 // @match        https://core.feegow.com/tvcall/panelV3/vvAM/*
 // @match        https://core.feegow.com/tvcall/panelV3/pzMY/7
@@ -856,6 +856,47 @@
 
     observarMudancasUltimasGeral();
     normalizarLocaisNaTela();
+
+    // =====================================================================
+    // 2.4.2: o painel do Feegow repetia a última chamada sozinho.
+    // No modo socket, o painel guarda "chamandoEm" quando chega uma chamada e só limpa na
+    // próxima. Com "Chamar Mais de Uma Vez" ligado, toda consulta de reserva (a cada 30 s)
+    // falava de novo a mesma senha (fala, fala, pula...) até alguém chamar outro paciente.
+    // Aqui, depois que a chamada é falada (2 vezes com "Bipar apenas duas vezes", senão 1),
+    // o "chamandoEm" é limpo. Rechamar de propósito continua funcionando, porque o socket
+    // marca o "chamandoEm" de novo. Nada muda na configuração do Feegow.
+    // =====================================================================
+    function corrigirRepeticaoPainel() {
+        const painel = window.app;
+        if (!painel || typeof painel.setAtendimentos !== 'function') return false;
+        if (painel.__fixRepeticao) return true;
+        const original = painel.setAtendimentos;
+        painel.setAtendimentos = function(atendimento) {
+            const resultado = original.apply(this, arguments);
+            try {
+                const call = atendimento && atendimento.chamar && atendimento.chamar[0];
+                if (call && this.chamandoEm) {
+                    const vezes = (this.bips && atendimento.senha != null) ? (this.bips[atendimento.senha] || 0) : 0;
+                    const limite = this.biparDuasVezes == "1" ? 2 : 1;
+                    if (this.biparDuasVezes != "1" || vezes >= limite) {
+                        this.chamandoEm = "";
+                        log(`[Repetição] Chamada já falada ${vezes || 1}x: "chamandoEm" limpo, o painel não repete mais sozinho.`);
+                    }
+                }
+            } catch (e) { /* a correção nunca pode quebrar o painel */ }
+            return resultado;
+        };
+        painel.__fixRepeticao = true;
+        log('[Repetição] Correção da chamada repetida ativa.');
+        return true;
+    }
+
+    if (!corrigirRepeticaoPainel()) {
+        let tentativasPainel = 0;
+        const esperaPainel = setInterval(() => {
+            if (corrigirRepeticaoPainel() || ++tentativasPainel >= 120) clearInterval(esperaPainel);
+        }, 500);
+    }
 
     window.speechSynthesis.speak = function(utterance) {
         log("[Interceptação] Função 'speak' foi chamada.");

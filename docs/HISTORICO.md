@@ -2,9 +2,15 @@
 
 > Voltar para o [README](../README.md). O histórico completo, commit a commit, está no [log do GitHub](https://github.com/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem/commits/main).
 
-## Versão atual: 2.4.1
+## Versão atual: 2.4.2
 
 ---
+
+### 2.4.2 (17/12/2026): chamada que se repetia sozinha
+
+- Com "Chamar Mais de Uma Vez" ligado e o painel em modo socket, o próprio painel do Feegow voltava a falar a última chamada a cada consulta de reserva (~30 s), até alguém chamar outro paciente.
+- Agora, depois que a chamada é falada (2 vezes com "Bipar apenas duas vezes", senão 1), o script limpa o estado de "chamando" do painel. Rechamar de propósito continua funcionando.
+- Nenhuma configuração do Feegow foi alterada.
 
 ### Core 1.1.0 (03/12/2026): recarga automática
 

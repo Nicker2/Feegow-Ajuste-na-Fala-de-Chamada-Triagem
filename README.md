@@ -13,7 +13,7 @@
   <img alt="Userscript Tampermonkey" src="https://img.shields.io/badge/userscript-Tampermonkey-00485B?logo=tampermonkey&logoColor=white">
   <img alt="Chrome | Edge" src="https://img.shields.io/badge/navegador-Chrome%20%7C%20Edge-4285F4?logo=googlechrome&logoColor=white">
   <img alt="Plataforma Feegow" src="https://img.shields.io/badge/plataforma-Feegow%20painel%20de%20TV-2ea44f">
-  <img alt="Versão 2.4.1" src="https://img.shields.io/badge/vers%C3%A3o-2.4.1-blue">
+  <img alt="Versão 2.4.2" src="https://img.shields.io/badge/vers%C3%A3o-2.4.2-blue">
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/github/license/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem?label=licen%C3%A7a"></a>
   <img alt="Último commit" src="https://img.shields.io/github/last-commit/Nicker2/Feegow-Ajuste-na-Fala-de-Chamada-Triagem?label=%C3%BAltima%20atualiza%C3%A7%C3%A3o">
 </p>
